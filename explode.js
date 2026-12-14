@@ -153,6 +153,17 @@ window.Explode = function (cfg) {
     play.after(moveBtn);
     return api;
   }
-  const api = { set, animateTo, motion };
+  // 늘 켜져 있는 작은 효과(예: 아궁이 불꽃). fn(초, M, 처음, 분해 정도)
+  function ambient(fn) {
+    const NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg");
+    sv.setAttribute("class", "xv-fx"); sv.setAttribute("viewBox", minX + " " + minY + " " + VW + " " + VH); sv.setAttribute("preserveAspectRatio", "none");
+    world.insertBefore(sv, pinsBox);
+    const M = { svg: sv, el: (tag, at) => { const e = document.createElementNS(NS, tag); Object.entries(at || {}).forEach(([k, v]) => e.setAttribute(k, v)); sv.appendChild(e); return e; } };
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t0 = performance.now(); let first = true;
+    const loop = (now) => { fn(reduce ? 0 : (now - t0) / 1000, M, first, T); first = false; if (!reduce) requestAnimationFrame(loop); };
+    requestAnimationFrame(loop); return api;
+  }
+  const api = { set, animateTo, motion, ambient };
   return api;
 };

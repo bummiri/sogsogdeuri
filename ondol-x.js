@@ -158,3 +158,20 @@ window.XV = Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "py": 0.5
  }
 ], ropes: [], cover: {"src":"x-ondol-all.png","x":81,"y":89,"w":1181,"h":608} });
+
+// 움직여 보기
+XV.ambient(function (s, M, first, t) {
+  // 아궁이 불꽃이 살랑살랑 흔들려요. 조립된 모습일 때만 보여요.
+  if (first) {
+    M.f1 = M.el("image", { href: "x-ondol-fire.png", x: 251, y: 397, width: 46, height: 40 });
+    M.f2 = M.el("image", { href: "x-ondol-fire.png", x: 251, y: 397, width: 46, height: 40 });
+  }
+  var a = Math.max(0, 1 - t / 0.05);
+  var k1 = 1 + 0.10 * Math.sin(s * 9) + 0.06 * Math.sin(s * 15.3 + 1) + 0.04 * Math.sin(s * 23.7 + 2);
+  var k2 = 1 + 0.08 * Math.sin(s * 11.1 + 2) + 0.05 * Math.sin(s * 19.4);
+  var sk = 3 * Math.sin(s * 5.3) + 2 * Math.sin(s * 8.9 + 1);
+  M.f1.setAttribute("transform", "translate(274 437) skewX(" + sk + ") scale(1 " + k1 + ") translate(-274 -437)");
+  M.f2.setAttribute("transform", "translate(274 437) skewX(" + (-sk * 0.7) + ") scale(" + (0.92 + 0.04 * Math.sin(s * 7)) + " " + (k2 * 1.08) + ") translate(-274 -437)");
+  M.f1.setAttribute("opacity", a * (0.75 + 0.2 * Math.sin(s * 13)));
+  M.f2.setAttribute("opacity", a * (0.35 + 0.2 * Math.sin(s * 17 + 1)));
+});
