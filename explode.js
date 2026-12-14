@@ -61,14 +61,20 @@ window.Explode = function (cfg) {
     svg.appendChild(l); return l;
   });
   const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  // 위에 있는 부품부터 차례로 떼어져요(seq가 작을수록 먼저, 없으면 위로 많이 올라가는 부품이 먼저).
+  const order = cfg.parts.slice().sort((a, b) => (a.seq ?? a.dy) - (b.seq ?? b.dy));
+  const S = cfg.parts.length > 1 ? (cfg.stagger ?? 0.5) : 0;
+  order.forEach((p, i) => { p._s = order.length > 1 ? S * i / (order.length - 1) : 0; });
+  const loc = (p, t) => ease(Math.min(1, Math.max(0, (t - p._s) / (1 - S))));
   let T = 0;
   function set(t) {
     T = t; const e = ease(t);
     Object.values(els).forEach(({ p, im, pin }) => {
-      im.style.transform = `translate(${p.dx * e / p.w * 100}%, ${p.dy * e / p.h * 100}%)`;
+      const k = loc(p, t);
+      im.style.transform = `translate(${p.dx * k / p.w * 100}%, ${p.dy * k / p.h * 100}%)`;
       if (pin) {
-        pin.style.left = pct(p.x + p.w * (p.px ?? 0.5) + p.dx * e - minX, VW);
-        pin.style.top = pct(p.y + p.h * (p.py ?? 0.5) + p.dy * e - minY, VH);
+        pin.style.left = pct(p.x + p.w * (p.px ?? 0.5) + p.dx * k - minX, VW);
+        pin.style.top = pct(p.y + p.h * (p.py ?? 0.5) + p.dy * k - minY, VH);
       }
     });
     { // 카메라: 조립 상태에서는 물건에 맞춰 확대
@@ -78,12 +84,12 @@ window.Explode = function (cfg) {
       world.style.transform = `translate(${(VW / 2 - cx * s) / VW * 100}%, ${(VH / 2 - cy * s) / VH * 100}%) scale(${s})`;
       root.style.setProperty("--pinscale", 1 / s);
     }
-    if (cover) cover.style.opacity = Math.max(0, 1 - e / 0.12);
+    if (cover) cover.style.opacity = Math.max(0, 1 - t / 0.06);
     root.style.setProperty("--pinop", Math.max(0, (e - 0.35) / 0.65));
     (cfg.ropes || []).forEach((r, i) => {
-      const a = els[r[0][0]].p, b = els[r[1][0]].p;
-      ropeEls[i].setAttribute("x1", a.x + a.w * r[0][1] + a.dx * e); ropeEls[i].setAttribute("y1", a.y + a.h * r[0][2] + a.dy * e);
-      ropeEls[i].setAttribute("x2", b.x + b.w * r[1][1] + b.dx * e); ropeEls[i].setAttribute("y2", b.y + b.h * r[1][2] + b.dy * e);
+      const a = els[r[0][0]].p, b = els[r[1][0]].p, ka = loc(a, t), kb = loc(b, t);
+      ropeEls[i].setAttribute("x1", a.x + a.w * r[0][1] + a.dx * ka); ropeEls[i].setAttribute("y1", a.y + a.h * r[0][2] + a.dy * ka);
+      ropeEls[i].setAttribute("x2", b.x + b.w * r[1][1] + b.dx * kb); ropeEls[i].setAttribute("y2", b.y + b.h * r[1][2] + b.dy * kb);
       ropeEls[i].setAttribute("opacity", Math.max(0, 1 - e * 1.6));
     });
     play.textContent = t > 0.5 ? "조립하기" : "분해하기";
@@ -99,7 +105,7 @@ window.Explode = function (cfg) {
   range.oninput = () => set(range.value / 100);
   let anim = null;
   function animateTo(to) {
-    cancelAnimationFrame(anim); const from = T, t0 = performance.now(), dur = 1400;
+    cancelAnimationFrame(anim); const from = T, t0 = performance.now(), dur = 2600;
     const step = (now) => { const k = Math.min(1, (now - t0) / dur); set(from + (to - from) * k); if (k < 1) anim = requestAnimationFrame(step); };
     anim = requestAnimationFrame(step);
   }
