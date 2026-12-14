@@ -277,3 +277,25 @@ html.embed .wrap { max-width: none; padding: 0; }
 html.embed .pv { height: 100vh; border-radius: 0; margin: 0; }
 
 @media (max-width: 720px) { .pv-seg { height: 30px; padding: 0 9px; font-size: 13px; } }
+
+/* 움직이는 분해도 */
+.xv{margin:0 0 8px}
+.xv-stage{position:relative;width:100%;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;user-select:none}
+.xv-inner{position:absolute;inset:0}
+.xv-part{position:absolute;height:auto;max-width:none;will-change:transform;transition:filter .2s,opacity .2s}
+.xv-part.hl{filter:drop-shadow(0 0 6px rgba(36,80,216,.55))}
+.xv-part.dim{opacity:.28}
+.xv-ropes{position:absolute;inset:0;z-index:6;width:100%;height:100%;pointer-events:none}
+.xv-pins{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:var(--pinop,0)}
+.xv-pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid #111;background:var(--yellow);font:700 14px/1 var(--font);color:#111;cursor:pointer;pointer-events:auto;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.xv-pin:hover{transform:translate(-50%,-50%) scale(1.12)}
+.xv-card{position:absolute;z-index:12;right:14px;bottom:14px;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.14);font-size:15px;line-height:1.6}
+.xv-card b{display:block;font-size:17px;margin:0 24px 6px 0}
+.xv-card p{margin:6px 0 0;color:var(--ink-2)}
+.xv-facts span{display:inline-block;background:var(--bg-2);border-radius:999px;padding:2px 10px;margin:0 6px 4px 0;font-size:13px;font-weight:600}
+.xv-x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--ink-3)}
+.xv-bar{display:flex;align-items:center;gap:12px;margin-top:12px}
+.xv-play{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font:700 15px var(--font);cursor:pointer;min-width:104px}
+.xv-l{font-size:14px;color:var(--ink-3);font-weight:600}
+.xv-range{flex:1;accent-color:var(--ink)}
+@media (max-width:640px){.xv-card{left:10px;right:10px;bottom:10px;max-width:none}.xv-pin{width:26px;height:26px;font-size:12px}}
