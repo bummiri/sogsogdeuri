@@ -161,27 +161,26 @@ window.XV = Explode({ el: "#xview", w: 1344, h: 756, parts: [
 
 // 움직여 보기
 XV.motion(function (s, M, first) {
-  // 아궁이 불의 뜨거운 기운이 구들 아래 고래를 지나 굴뚝으로 빠져나가요.
-  var P = [[300, 450], [380, 425], [500, 430], [650, 445], [800, 455], [950, 470], [1010, 520], [1060, 470], [1150, 400], [1178, 300], [1178, 200], [1172, 130]];
+  // 아궁이 불의 뜨거운 연기가 구들장 아래 고래를 지나 굴뚝으로 빠져나가요.
   if (first) {
-    var NS = "http://www.w3.org/2000/svg", defs = M.el("defs", {}), g = document.createElementNS(NS, "radialGradient");
-    g.setAttribute("id", "xvfire"); [["0", "#fff3b0", 1], ["0.45", "#ffb43a", 0.85], ["1", "#ff5a1a", 0]].forEach(function (st) { var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); e.setAttribute("stop-opacity", st[2]); g.appendChild(e); }); defs.appendChild(g);
+    var NS = "http://www.w3.org/2000/svg", defs = M.el("defs", {});
+    var g = document.createElementNS(NS, "radialGradient"); g.setAttribute("id", "xvfire");
+    [["0", "#fff3b0", 1], ["0.45", "#ffb43a", 0.85], ["1", "#ff5a1a", 0]].forEach(function (st) { var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); e.setAttribute("stop-opacity", st[2]); g.appendChild(e); }); defs.appendChild(g);
+    var lg = document.createElementNS(NS, "linearGradient"); lg.setAttribute("id", "xvheat"); lg.setAttribute("gradientUnits", "userSpaceOnUse"); lg.setAttribute("x1", 290); lg.setAttribute("y1", 0); lg.setAttribute("x2", 1170); lg.setAttribute("y2", 0);
+    [["0", "#ff6a1a"], ["0.6", "#e0812e"], ["1", "#8d8780"]].forEach(function (st) { var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); lg.appendChild(e); }); defs.appendChild(lg);
+    var mk = document.createElementNS(NS, "marker"); mk.setAttribute("id", "xvarrow"); mk.setAttribute("viewBox", "0 0 10 10"); mk.setAttribute("refX", 5); mk.setAttribute("refY", 5); mk.setAttribute("markerWidth", 4); mk.setAttribute("markerHeight", 4); mk.setAttribute("orient", "auto");
+    var ap = document.createElementNS(NS, "path"); ap.setAttribute("d", "M0 0 L10 5 L0 10 z"); ap.setAttribute("fill", "#8d8780"); mk.appendChild(ap); defs.appendChild(mk);
     M.fire = M.el("ellipse", { cx: 288, cy: 452, rx: 46, ry: 34, fill: "url(#xvfire)" });
-    M.len = [0]; for (var i = 1; i < P.length; i++) M.len.push(M.len[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-    M.dots = []; for (var j = 0; j < 16; j++) M.dots.push(M.el("circle", { r: 10 }));
+    var d = "M 300 440 C 360 410, 420 410, 470 430 S 600 470, 680 490 S 830 525, 930 540 S 1060 520, 1110 470 S 1170 360, 1168 250 L 1168 150";
+    M.glow = M.el("path", { d: d, fill: "none", stroke: "#ffb15c", "stroke-width": 22, "stroke-linecap": "round", opacity: 0.25 });
+    M.flow = M.el("path", { d: d, fill: "none", stroke: "url(#xvheat)", "stroke-width": 8, "stroke-linecap": "round", "stroke-dasharray": "26 18", "marker-end": "url(#xvarrow)" });
     M.smoke = []; for (var k = 0; k < 6; k++) M.smoke.push(M.el("circle", { fill: "#9a948c" }));
     M.steam = []; for (var q = 0; q < 4; q++) M.steam.push(M.el("circle", { fill: "#d9d6d0" }));
   }
   var f = 0.85 + 0.12 * Math.sin(s * 13) + 0.08 * Math.sin(s * 23 + 1) + 0.05 * Math.sin(s * 41);
   M.fire.setAttribute("rx", 46 * f); M.fire.setAttribute("ry", 34 * (0.9 + 0.2 * f)); M.fire.setAttribute("opacity", 0.55 + 0.35 * f);
-  var L = M.len[M.len.length - 1];
-  M.dots.forEach(function (c, i) {
-    var u = ((s * 0.16 + i / M.dots.length) % 1), d = u * L, n = 1; while (n < M.len.length - 1 && M.len[n] < d) n++;
-    var a = P[n - 1], b = P[n], w = (d - M.len[n - 1]) / (M.len[n] - M.len[n - 1] || 1);
-    c.setAttribute("cx", a[0] + (b[0] - a[0]) * w); c.setAttribute("cy", a[1] + (b[1] - a[1]) * w);
-    var hot = Math.max(0, 1 - u * 1.3), r = Math.round(255 * hot + 150 * (1 - hot)), gg = Math.round(140 * hot + 145 * (1 - hot)), bb = Math.round(40 * hot + 140 * (1 - hot));
-    c.setAttribute("fill", "rgb(" + r + "," + gg + "," + bb + ")"); c.setAttribute("opacity", 0.9 * Math.min(1, u * 12));
-  });
-  M.smoke.forEach(function (c, i) { var u = (s * 0.35 + i / M.smoke.length) % 1; c.setAttribute("cx", 1172 + 30 * u + 6 * Math.sin(s * 2 + i)); c.setAttribute("cy", 120 - 150 * u); c.setAttribute("r", 8 + 26 * u); c.setAttribute("opacity", 0.5 * (1 - u)); });
+  M.flow.setAttribute("stroke-dashoffset", -s * 90);
+  M.glow.setAttribute("opacity", 0.18 + 0.08 * Math.sin(s * 3));
+  M.smoke.forEach(function (c, i) { var u = (s * 0.35 + i / M.smoke.length) % 1; c.setAttribute("cx", 1170 + 30 * u + 6 * Math.sin(s * 2 + i)); c.setAttribute("cy", 125 - 150 * u); c.setAttribute("r", 8 + 26 * u); c.setAttribute("opacity", 0.5 * (1 - u)); });
   M.steam.forEach(function (c, i) { var u = (s * 0.4 + i / M.steam.length) % 1; c.setAttribute("cx", 216 + 10 * Math.sin(s * 3 + i * 2)); c.setAttribute("cy", 256 - 90 * u); c.setAttribute("r", 5 + 14 * u); c.setAttribute("opacity", 0.55 * (1 - u)); });
-}, "불 때 보기");
+}, "불 때 보기", "주황색 화살표는 아궁이에서 나온 뜨거운 연기가 지나는 길이에요. 구들장 아래 고래를 지나며 돌을 데우고, 굴뚝으로 빠져나가요. 실제로는 바닥 전체 아래로 퍼져 흘러요.");

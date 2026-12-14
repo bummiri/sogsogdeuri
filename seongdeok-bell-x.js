@@ -140,4 +140,4 @@ XV.motion(function (s, M, first) {
   }
   M.rings.forEach(function (c, i) { var q = (d - i * 0.28) / 1.6, on = q > 0 && q < 1; c.setAttribute("r", 20 + Math.max(0, q) * 300); c.setAttribute("opacity", on ? (1 - q) * 0.55 : 0); });
   M.pit.forEach(function (c, i) { var q = (d - 0.3 - i * 0.4) / 1.6, on = q > 0 && q < 1; c.setAttribute("rx", 30 + Math.max(0, q) * 140); c.setAttribute("ry", 10 + Math.max(0, q) * 45); c.setAttribute("opacity", on ? (1 - q) * 0.5 : 0); });
-}, "쳐 보기");
+}, "쳐 보기", "당목을 뒤로 당겼다 놓으면 연꽃 무늬 당좌를 쳐요. 퍼지는 고리는 소리를 나타내요. 종 아래 움푹한 구덩이(명동)가 울림을 오래 끌어 준다고 알려져 있어요.");

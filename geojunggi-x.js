@@ -177,4 +177,4 @@ XV.motion(function (s, M, first) {
     });
   }
   M.arcs.forEach(function (o) { o.rot = (o.rot + dir * 3) % 360; o.g.setAttribute("transform", "rotate(" + o.rot + " " + o.c[0] + " " + o.c[1] + ")"); o.g.setAttribute("opacity", dir ? 0.85 : 0); });
-}, "들어 올리기");
+}, "들어 올리기", "양쪽 감개를 돌리면(빨간 화살표) 줄이 감기면서 아래 도르래와 돌이 함께 올라가요. 도르래 여러 개에 줄을 나눠 걸어서 작은 힘으로 무거운 돌을 들 수 있어요.");

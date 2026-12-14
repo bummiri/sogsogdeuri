@@ -1,5 +1,5 @@
 // seokguram 분해도: 부품 그림과 번호 (좌표는 1344x756 그림 기준 픽셀)
-Explode({ el: "#xview", w: 1344, h: 756, parts: [
+window.XV = Explode({ el: "#xview", w: 1344, h: 756, parts: [
  {
   "id": "floor",
   "src": "x-seokguram-floor.png",
@@ -101,7 +101,7 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
  },
  {
   "id": "panels",
-  "src": "x-seokguram-panels.png",
+  "src": "x-seokguram-panels-half.png",
   "x": 579,
   "y": 319,
   "w": 506,
@@ -115,8 +115,8 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "facts": [
    "판석 15장"
   ],
-  "px": 0.15,
-  "py": 0.45
+  "px": 0.2,
+  "py": 0.22
  },
  {
   "id": "buddha",

@@ -121,16 +121,16 @@ window.Explode = function (cfg) {
     io.observe(root);
   }
   // 움직여 보기: 조립된 모습에서 일부 부품만 되풀이해 움직여요. fn(초, M)을 매 장면 불러요.
-  let moveFn = null, moveRaf = null, moveBtn = null, fxSvg = null;
+  let moveFn = null, moveRaf = null, moveBtn = null, fxSvg = null, capEl = null;
   function stopMove() {
     if (!moving) return; moving = false; cancelAnimationFrame(moveRaf);
     Object.keys(MO).forEach((k) => delete MO[k]); if (fxSvg) fxSvg.innerHTML = "";
-    root.classList.remove("xv-moving"); if (moveBtn) moveBtn.textContent = moveBtn.dataset.label; set(T);
+    root.classList.remove("xv-moving"); if (capEl) capEl.hidden = true; if (moveBtn) moveBtn.textContent = moveBtn.dataset.label; set(T);
   }
   function startMove() {
     if (!moveFn) return; card.hidden = true;
     animateTo(0, T > 0 ? 900 : 1, () => {
-      moving = true; root.classList.add("xv-moving"); moveBtn.textContent = "멈추기";
+      moving = true; root.classList.add("xv-moving"); if (capEl) capEl.hidden = false; moveBtn.textContent = "멈추기";
       const M = { set: (id, o) => { MO[id] = Object.assign({ x: 0, y: 0, r: 0 }, o); }, svg: fxSvg,
         el: (tag, at) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(at || {}).forEach(([k, v]) => e.setAttribute(k, v)); fxSvg.appendChild(e); return e; } };
       const t0 = performance.now(); let first = true;
@@ -138,8 +138,9 @@ window.Explode = function (cfg) {
       moveRaf = requestAnimationFrame(loop);
     });
   }
-  function motion(fn, label) {
+  function motion(fn, label, caption) {
     moveFn = fn;
+    if (caption) { capEl = document.createElement("p"); capEl.className = "xv-cap"; capEl.textContent = caption; capEl.hidden = true; root.appendChild(capEl); }
     fxSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     fxSvg.setAttribute("class", "xv-fx"); fxSvg.setAttribute("viewBox", minX + " " + minY + " " + VW + " " + VH); fxSvg.setAttribute("preserveAspectRatio", "none");
     world.insertBefore(fxSvg, pinsBox);
