@@ -1,5 +1,7 @@
 // 속속들이 그림 보기 엔진: 큰 그림 위를 끌고 확대하며 번호를 눌러 읽는다.
 // 좌표는 그림 크기에 대한 비율(0~1)로 적는다.
+// 2배 크기(AI 업스케일) 그림이 있는 장면 그림 목록
+window.PV_HI = new Set(["cheom-city.jpg","cheom-city-night.jpg","cheom-city-today.jpg","cheom-tower.jpg","cheom-tomb.jpg","cheom-wall.jpg","geobukseon-battle.jpg","geobukseon-section.jpg","geobukseon-dock.jpg","geojunggi-site.jpg"]);
 (function () {
   "use strict";
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
@@ -49,7 +51,7 @@
     const sCover = () => Math.max(W / iw, H / ih);
     const sContain = () => Math.min(W / iw, H / ih);
     const sMin = () => Math.min(sContain(), sCover());
-    const sMax = () => sCover() * (plate && plate.maxZoom || 3.2);
+    const sMax = () => sCover() * (plate && plate.maxZoom || 2.8);
 
     function clamp() {
       cam.s = Math.max(sMin(), Math.min(sMax(), cam.s));
@@ -308,8 +310,13 @@
       const src = v && v.src ? v.src : plate.src;
       // 크로스페이드
       const front = imgA.classList.contains("show") ? imgA : imgB, back = front === imgA ? imgB : imgA;
-      if (front.getAttribute("src") === src) return;
-      back.onload = () => { back.classList.add("show"); front.classList.remove("show"); };
+      if (front.getAttribute("src") === src || front.getAttribute("src") === src.replace(/\.jpg$/, "-2x.webp")) return;
+      back.onload = () => {
+        back.classList.add("show"); front.classList.remove("show");
+        // 확대해도 덜 깨지게: 2배 크기 그림이 있으면 뒤에서 받아 와 바꿔 끼워요.
+        const hi = window.PV_HI.has(src) ? src.replace(/\.jpg$/, "-2x.webp") : null;
+        if (hi) { const pre = new Image(); pre.onload = () => { if (back.getAttribute("src") === src) { back.onload = null; back.src = hi; } }; pre.src = hi; }
+      };
       back.src = src;
       if (back.complete && back.naturalWidth) back.onload();
       $(".pv-variants").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === variant));
