@@ -158,3 +158,15 @@ window.XV = Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "py": 0.4
  }
 ], ropes: [], cover: {"src":"x-jagyeongnu-all.png","x":253,"y":37,"w":839,"h":689} });
+
+// 움직여 보기
+XV.motion(function (s, M, first) {
+  // 물이 차오르면 잣대가 천천히 떠오르고, 정해진 높이에 닿으면 인형이 종을 쳐요.
+  var T = 6.5, t = s % T, ease = function (k) { return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+  var up = t < 4 ? ease(t / 4) : t < 5.6 ? 1 : 1 - ease((t - 5.6) / 0.9);
+  M.set("rods", { y: -30 * up });
+  var d = t - 4.05, sh = d > 0 ? 2 * Math.sin(d * 60) * Math.exp(-d * 4) : 0;
+  M.set("dolls", { x: sh });
+  if (first) { M.rings = []; for (var i = 0; i < 2; i++) M.rings.push(M.el("circle", { cx: 848, cy: 112, r: 10, fill: "none", stroke: "#7d6a44", "stroke-width": 2.5 })); }
+  M.rings.forEach(function (c, i) { var q = (d - i * 0.3) / 1.3, on = q > 0 && q < 1; c.setAttribute("r", 14 + Math.max(0, q) * 120); c.setAttribute("opacity", on ? (1 - q) * 0.5 : 0); });
+}, "시각 알리기", "물이 수수호에 차오르면 잣대가 천천히 떠올라요. 정해진 높이에 닿으면 구슬과 지렛대가 차례로 움직여 인형이 종을 쳐요. 구슬이 구르는 모습은 그림에서 생략했어요.");
