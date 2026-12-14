@@ -1,5 +1,5 @@
 // ondol 분해도: 부품 그림과 번호 (좌표는 1344x756 그림 기준 픽셀)
-Explode({ el: "#xview", w: 1344, h: 756, parts: [
+window.XV = Explode({ el: "#xview", w: 1344, h: 756, parts: [
  {
   "id": "flues",
   "src": "x-ondol-flues.png",
@@ -158,3 +158,30 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "py": 0.5
  }
 ], ropes: [], cover: {"src":"x-ondol-all.png","x":81,"y":89,"w":1181,"h":608} });
+
+// 움직여 보기
+XV.motion(function (s, M, first) {
+  // 아궁이 불의 뜨거운 기운이 구들 아래 고래를 지나 굴뚝으로 빠져나가요.
+  var P = [[300, 450], [380, 425], [500, 430], [650, 445], [800, 455], [950, 470], [1010, 520], [1060, 470], [1150, 400], [1178, 300], [1178, 200], [1172, 130]];
+  if (first) {
+    var NS = "http://www.w3.org/2000/svg", defs = M.el("defs", {}), g = document.createElementNS(NS, "radialGradient");
+    g.setAttribute("id", "xvfire"); [["0", "#fff3b0", 1], ["0.45", "#ffb43a", 0.85], ["1", "#ff5a1a", 0]].forEach(function (st) { var e = document.createElementNS(NS, "stop"); e.setAttribute("offset", st[0]); e.setAttribute("stop-color", st[1]); e.setAttribute("stop-opacity", st[2]); g.appendChild(e); }); defs.appendChild(g);
+    M.fire = M.el("ellipse", { cx: 288, cy: 452, rx: 46, ry: 34, fill: "url(#xvfire)" });
+    M.len = [0]; for (var i = 1; i < P.length; i++) M.len.push(M.len[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    M.dots = []; for (var j = 0; j < 16; j++) M.dots.push(M.el("circle", { r: 10 }));
+    M.smoke = []; for (var k = 0; k < 6; k++) M.smoke.push(M.el("circle", { fill: "#9a948c" }));
+    M.steam = []; for (var q = 0; q < 4; q++) M.steam.push(M.el("circle", { fill: "#d9d6d0" }));
+  }
+  var f = 0.85 + 0.12 * Math.sin(s * 13) + 0.08 * Math.sin(s * 23 + 1) + 0.05 * Math.sin(s * 41);
+  M.fire.setAttribute("rx", 46 * f); M.fire.setAttribute("ry", 34 * (0.9 + 0.2 * f)); M.fire.setAttribute("opacity", 0.55 + 0.35 * f);
+  var L = M.len[M.len.length - 1];
+  M.dots.forEach(function (c, i) {
+    var u = ((s * 0.16 + i / M.dots.length) % 1), d = u * L, n = 1; while (n < M.len.length - 1 && M.len[n] < d) n++;
+    var a = P[n - 1], b = P[n], w = (d - M.len[n - 1]) / (M.len[n] - M.len[n - 1] || 1);
+    c.setAttribute("cx", a[0] + (b[0] - a[0]) * w); c.setAttribute("cy", a[1] + (b[1] - a[1]) * w);
+    var hot = Math.max(0, 1 - u * 1.3), r = Math.round(255 * hot + 150 * (1 - hot)), gg = Math.round(140 * hot + 145 * (1 - hot)), bb = Math.round(40 * hot + 140 * (1 - hot));
+    c.setAttribute("fill", "rgb(" + r + "," + gg + "," + bb + ")"); c.setAttribute("opacity", 0.9 * Math.min(1, u * 12));
+  });
+  M.smoke.forEach(function (c, i) { var u = (s * 0.35 + i / M.smoke.length) % 1; c.setAttribute("cx", 1172 + 30 * u + 6 * Math.sin(s * 2 + i)); c.setAttribute("cy", 120 - 150 * u); c.setAttribute("r", 8 + 26 * u); c.setAttribute("opacity", 0.5 * (1 - u)); });
+  M.steam.forEach(function (c, i) { var u = (s * 0.4 + i / M.steam.length) % 1; c.setAttribute("cx", 216 + 10 * Math.sin(s * 3 + i * 2)); c.setAttribute("cy", 256 - 90 * u); c.setAttribute("r", 5 + 14 * u); c.setAttribute("opacity", 0.55 * (1 - u)); });
+}, "불 때 보기");

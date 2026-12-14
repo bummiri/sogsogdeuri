@@ -66,12 +66,16 @@ window.Explode = function (cfg) {
   const S = cfg.parts.length > 1 ? (cfg.stagger ?? 0.5) : 0;
   order.forEach((p, i) => { p._s = order.length > 1 ? S * i / (order.length - 1) : 0; });
   const loc = (p, t) => ease(Math.min(1, Math.max(0, (t - p._s) / (1 - S))));
-  let T = 0;
+  let T = 0, moving = false;
+  const MO = {}; // 움직임 모드에서 부품별 추가 이동 {x,y,r,ox,oy}
+  const mo = (id) => MO[id] || { x: 0, y: 0, r: 0 };
   function set(t) {
     T = t; const e = ease(t);
     Object.values(els).forEach(({ p, im, pin }) => {
       const k = loc(p, t);
-      im.style.transform = `translate(${p.dx * k / p.w * 100}%, ${p.dy * k / p.h * 100}%)`;
+      const m = mo(p.id);
+      im.style.transformOrigin = `${(m.ox ?? 0.5) * 100}% ${(m.oy ?? 0.5) * 100}%`;
+      im.style.transform = `translate(${(p.dx * k + m.x) / p.w * 100}%, ${(p.dy * k + m.y) / p.h * 100}%)` + (m.r ? ` rotate(${m.r}deg)` : "");
       if (pin) {
         pin.style.left = pct(p.x + p.w * (p.px ?? 0.5) + p.dx * k - minX, VW);
         pin.style.top = pct(p.y + p.h * (p.py ?? 0.5) + p.dy * k - minY, VH);
@@ -84,12 +88,12 @@ window.Explode = function (cfg) {
       world.style.transform = `translate(${(VW / 2 - cx * s) / VW * 100}%, ${(VH / 2 - cy * s) / VH * 100}%) scale(${s})`;
       root.style.setProperty("--pinscale", 1 / s);
     }
-    if (cover) cover.style.opacity = Math.max(0, 1 - t / 0.06);
+    if (cover) cover.style.opacity = moving ? 0 : Math.max(0, 1 - t / 0.06);
     root.style.setProperty("--pinop", Math.max(0, (e - 0.35) / 0.65));
     (cfg.ropes || []).forEach((r, i) => {
-      const a = els[r[0][0]].p, b = els[r[1][0]].p, ka = loc(a, t), kb = loc(b, t);
-      ropeEls[i].setAttribute("x1", a.x + a.w * r[0][1] + a.dx * ka); ropeEls[i].setAttribute("y1", a.y + a.h * r[0][2] + a.dy * ka);
-      ropeEls[i].setAttribute("x2", b.x + b.w * r[1][1] + b.dx * kb); ropeEls[i].setAttribute("y2", b.y + b.h * r[1][2] + b.dy * kb);
+      const a = els[r[0][0]].p, b = els[r[1][0]].p, ka = loc(a, t), kb = loc(b, t), ma = mo(a.id), mb = mo(b.id);
+      ropeEls[i].setAttribute("x1", a.x + a.w * r[0][1] + a.dx * ka + ma.x); ropeEls[i].setAttribute("y1", a.y + a.h * r[0][2] + a.dy * ka + ma.y);
+      ropeEls[i].setAttribute("x2", b.x + b.w * r[1][1] + b.dx * kb + mb.x); ropeEls[i].setAttribute("y2", b.y + b.h * r[1][2] + b.dy * kb + mb.y);
       ropeEls[i].setAttribute("opacity", Math.max(0, 1 - e * 1.6));
     });
     play.textContent = t > 0.5 ? "조립하기" : "분해하기";
@@ -102,19 +106,49 @@ window.Explode = function (cfg) {
     card.querySelector("p").textContent = p.text;
   }
   card.querySelector(".xv-x").onclick = () => { card.hidden = true; inner.querySelectorAll(".xv-part").forEach((x) => x.classList.remove("dim")); };
-  range.oninput = () => set(range.value / 100);
+  range.oninput = () => { stopMove(); set(range.value / 100); };
   let anim = null;
-  function animateTo(to) {
-    cancelAnimationFrame(anim); const from = T, t0 = performance.now(), dur = 2600;
-    const step = (now) => { const k = Math.min(1, (now - t0) / dur); set(from + (to - from) * k); if (k < 1) anim = requestAnimationFrame(step); };
+  function animateTo(to, dur = 2600, done) {
+    cancelAnimationFrame(anim); const from = T, t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur); set(from + (to - from) * k); if (k < 1) anim = requestAnimationFrame(step); else if (done) done(); };
     anim = requestAnimationFrame(step);
   }
-  play.onclick = () => animateTo(T > 0.5 ? 0 : 1);
+  play.onclick = () => { stopMove(); animateTo(T > 0.5 ? 0 : 1); };
   set(cfg.start ?? 0);
   // 화면에 들어오면 한 번 저절로 벌어져요.
   if ("IntersectionObserver" in window && cfg.autoplay !== false) {
     const io = new IntersectionObserver((ents) => { if (ents[0].isIntersecting) { io.disconnect(); setTimeout(() => animateTo(1), 500); } }, { threshold: 0.5 });
     io.observe(root);
   }
-  return { set, animateTo };
+  // 움직여 보기: 조립된 모습에서 일부 부품만 되풀이해 움직여요. fn(초, M)을 매 장면 불러요.
+  let moveFn = null, moveRaf = null, moveBtn = null, fxSvg = null;
+  function stopMove() {
+    if (!moving) return; moving = false; cancelAnimationFrame(moveRaf);
+    Object.keys(MO).forEach((k) => delete MO[k]); if (fxSvg) fxSvg.innerHTML = "";
+    root.classList.remove("xv-moving"); if (moveBtn) moveBtn.textContent = moveBtn.dataset.label; set(T);
+  }
+  function startMove() {
+    if (!moveFn) return; card.hidden = true;
+    animateTo(0, T > 0 ? 900 : 1, () => {
+      moving = true; root.classList.add("xv-moving"); moveBtn.textContent = "멈추기";
+      const M = { set: (id, o) => { MO[id] = Object.assign({ x: 0, y: 0, r: 0 }, o); }, svg: fxSvg,
+        el: (tag, at) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(at || {}).forEach(([k, v]) => e.setAttribute(k, v)); fxSvg.appendChild(e); return e; } };
+      const t0 = performance.now(); let first = true;
+      const loop = (now) => { if (!moving) return; moveFn((now - t0) / 1000, M, first); first = false; set(0); moveRaf = requestAnimationFrame(loop); };
+      moveRaf = requestAnimationFrame(loop);
+    });
+  }
+  function motion(fn, label) {
+    moveFn = fn;
+    fxSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    fxSvg.setAttribute("class", "xv-fx"); fxSvg.setAttribute("viewBox", minX + " " + minY + " " + VW + " " + VH); fxSvg.setAttribute("preserveAspectRatio", "none");
+    world.insertBefore(fxSvg, pinsBox);
+    moveBtn = document.createElement("button"); moveBtn.type = "button"; moveBtn.className = "xv-move";
+    moveBtn.dataset.label = label || "움직여 보기"; moveBtn.textContent = moveBtn.dataset.label;
+    moveBtn.onclick = () => (moving ? stopMove() : startMove());
+    play.after(moveBtn);
+    return api;
+  }
+  const api = { set, animateTo, motion };
+  return api;
 };

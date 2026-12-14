@@ -1,5 +1,5 @@
 // geojunggi 분해도: 부품 그림과 번호 (좌표는 1344x756 그림 기준 픽셀)
-Explode({ el: "#xview", w: 1344, h: 756, parts: [
+window.XV = Explode({ el: "#xview", w: 1344, h: 756, parts: [
  {
   "id": "lwinch",
   "src": "gjx-lwinch.png",
@@ -157,3 +157,24 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "py": 0.35
  }
 ], ropes: [[["upper",0.2,0.8],["lower",0.2,0.15]],[["upper",0.4,0.8],["lower",0.4,0.15]],[["upper",0.6,0.8],["lower",0.6,0.15]],[["upper",0.8,0.8],["lower",0.8,0.15]],[["top",0.43,0.75],["upper",0.3,0.05]],[["top",0.53,0.75],["upper",0.75,0.05]],[["upper",0.08,0.6],["lwinch",0.62,0.38]],[["upper",0.95,0.6],["rwinch",0.45,0.33]],[["lower",0.5,0.95],["stone",0.5,0.1]]], cover: {"src":"x-gj-all.png","x":215,"y":35,"w":917,"h":696} });
+
+// 움직여 보기
+XV.motion(function (s, M, first) {
+  // 양쪽 감개를 돌리면 줄이 감기며 아래 도르래와 돌이 올라가요.
+  var T = 6.4, t = s % T, ease = function (k) { return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+  var up = 0, dir = 0;
+  if (t < 0.6) up = 0; else if (t < 3.2) { up = ease((t - 0.6) / 2.6); dir = 1; } else if (t < 4.2) up = 1; else if (t < 6) { up = 1 - ease((t - 4.2) / 1.8); dir = -1; } else up = 0;
+  var y = -105 * up;
+  M.set("lower", { y: y }); M.set("stone", { y: y });
+  if (first) {
+    M.arcs = [[295, 474], [906, 573]].map(function (c) {
+      var g = M.el("g", {}); var a = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      a.setAttribute("d", "M " + (c[0] + 100) + " " + c[1] + " A 100 100 0 0 1 " + (c[0] - 100) + " " + c[1]);
+      a.setAttribute("fill", "none"); a.setAttribute("stroke", "#c8501e"); a.setAttribute("stroke-width", 5); a.setAttribute("stroke-linecap", "round"); a.setAttribute("stroke-dasharray", "18 16");
+      var h = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      h.setAttribute("d", "M " + (c[0] - 112) + " " + (c[1] - 14) + " L " + (c[0] - 100) + " " + (c[1] + 8) + " L " + (c[0] - 86) + " " + (c[1] - 12)); h.setAttribute("fill", "none"); h.setAttribute("stroke", "#c8501e"); h.setAttribute("stroke-width", 5); h.setAttribute("stroke-linecap", "round"); h.setAttribute("stroke-linejoin", "round");
+      g.appendChild(a); g.appendChild(h); return { g: g, c: c, rot: 0 };
+    });
+  }
+  M.arcs.forEach(function (o) { o.rot = (o.rot + dir * 3) % 360; o.g.setAttribute("transform", "rotate(" + o.rot + " " + o.c[0] + " " + o.c[1] + ")"); o.g.setAttribute("opacity", dir ? 0.85 : 0); });
+}, "들어 올리기");

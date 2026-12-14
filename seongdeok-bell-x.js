@@ -1,5 +1,5 @@
 // seongdeok-bell 분해도: 부품 그림과 번호 (좌표는 1344x756 그림 기준 픽셀)
-Explode({ el: "#xview", w: 1344, h: 756, parts: [
+window.XV = Explode({ el: "#xview", w: 1344, h: 756, parts: [
  {
   "id": "pit",
   "src": "x-bell-pit.png",
@@ -122,3 +122,22 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "py": 0.3
  }
 ], ropes: [], cover: {"src":"x-bell-all.png","x":374,"y":25,"w":515,"h":717} });
+
+// 움직여 보기
+XV.motion(function (s, M, first) {
+  // 당목을 뒤로 당겼다 놓아 종을 치고, 종이 떨며 소리가 퍼져요.
+  var T = 4.4, t = s % T, hit = 1.8, ease = function (k) { return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+  var r = 0, d = t - hit;
+  if (t < 1.4) r = 9 * ease(t / 1.4);
+  else if (t < hit) { var k = (t - 1.4) / (hit - 1.4); r = 9 * (1 - k * k); }
+  else if (d < 0.9) r = 2.4 * Math.sin(d / 0.9 * Math.PI);
+  M.set("striker", { r: r, ox: 0.5, oy: 0 });
+  var sh = d > 0 ? 2.2 * Math.sin(d * 70) * Math.exp(-d * 2.4) : 0;
+  ["body", "hook", "tube"].forEach(function (id) { M.set(id, { x: sh }); });
+  if (first) {
+    M.rings = []; for (var i = 0; i < 3; i++) M.rings.push(M.el("circle", { cx: 598, cy: 515, r: 10, fill: "none", stroke: "#7d6a44", "stroke-width": 2.5 }));
+    M.pit = []; for (var j = 0; j < 2; j++) M.pit.push(M.el("ellipse", { cx: 672, cy: 642, rx: 10, ry: 4, fill: "none", stroke: "#7d6a44", "stroke-width": 2 }));
+  }
+  M.rings.forEach(function (c, i) { var q = (d - i * 0.28) / 1.6, on = q > 0 && q < 1; c.setAttribute("r", 20 + Math.max(0, q) * 300); c.setAttribute("opacity", on ? (1 - q) * 0.55 : 0); });
+  M.pit.forEach(function (c, i) { var q = (d - 0.3 - i * 0.4) / 1.6, on = q > 0 && q < 1; c.setAttribute("rx", 30 + Math.max(0, q) * 140); c.setAttribute("ry", 10 + Math.max(0, q) * 45); c.setAttribute("opacity", on ? (1 - q) * 0.5 : 0); });
+}, "쳐 보기");
