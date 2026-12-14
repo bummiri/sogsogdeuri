@@ -8,6 +8,7 @@ window.Explode = function (cfg) {
   cfg.parts.forEach((p) => {
     minX = Math.min(minX, p.x + p.dx); minY = Math.min(minY, p.y + p.dy);
     maxX = Math.max(maxX, p.x + p.w + p.dx); maxY = Math.max(maxY, p.y + p.h + p.dy);
+    if (p.via) { minX = Math.min(minX, p.x + p.via[0]); minY = Math.min(minY, p.y + p.via[1]); maxX = Math.max(maxX, p.x + p.w + p.via[0]); maxY = Math.max(maxY, p.y + p.h + p.via[1]); }
   });
   let ax0 = 1e9, ay0 = 1e9, ax1 = -1e9, ay1 = -1e9;
   cfg.parts.forEach((p) => { ax0 = Math.min(ax0, p.x); ay0 = Math.min(ay0, p.y); ax1 = Math.max(ax1, p.x + p.w); ay1 = Math.max(ay1, p.y + p.h); });
@@ -66,19 +67,21 @@ window.Explode = function (cfg) {
   const S = cfg.parts.length > 1 ? (cfg.stagger ?? 0.5) : 0;
   order.forEach((p, i) => { p._s = order.length > 1 ? S * i / (order.length - 1) : 0; });
   const loc = (p, t) => ease(Math.min(1, Math.max(0, (t - p._s) / (1 - S))));
+  // 부품 위치: via가 있으면 먼저 via로 갔다가 끝점으로 가요(예: 위로 들어 올린 뒤 옆으로).
+  const off = (p, k) => { if (!p.via) return [p.dx * k, p.dy * k]; const a = Math.min(1, k * 2), b = Math.max(0, k * 2 - 1); return [p.via[0] * a + (p.dx - p.via[0]) * b, p.via[1] * a + (p.dy - p.via[1]) * b]; };
   let T = 0, moving = false;
   const MO = {}; // 움직임 모드에서 부품별 추가 이동 {x,y,r,ox,oy}
   const mo = (id) => MO[id] || { x: 0, y: 0, r: 0 };
   function set(t) {
     T = t; const e = ease(t);
     Object.values(els).forEach(({ p, im, pin }) => {
-      const k = loc(p, t);
+      const k = loc(p, t), o = off(p, k);
       const m = mo(p.id);
       im.style.transformOrigin = `${(m.ox ?? 0.5) * 100}% ${(m.oy ?? 0.5) * 100}%`;
-      im.style.transform = `translate(${(p.dx * k + m.x) / p.w * 100}%, ${(p.dy * k + m.y) / p.h * 100}%)` + (m.r ? ` rotate(${m.r}deg)` : "");
+      im.style.transform = `translate(${(o[0] + m.x) / p.w * 100}%, ${(o[1] + m.y) / p.h * 100}%)` + (m.r ? ` rotate(${m.r}deg)` : "");
       if (pin) {
-        pin.style.left = pct(p.x + p.w * (p.px ?? 0.5) + p.dx * k - minX, VW);
-        pin.style.top = pct(p.y + p.h * (p.py ?? 0.5) + p.dy * k - minY, VH);
+        pin.style.left = pct(p.x + p.w * (p.px ?? 0.5) + o[0] - minX, VW);
+        pin.style.top = pct(p.y + p.h * (p.py ?? 0.5) + o[1] - minY, VH);
       }
     });
     { // 카메라: 조립 상태에서는 물건에 맞춰 확대
