@@ -9,14 +9,18 @@ window.Explode = function (cfg) {
     minX = Math.min(minX, p.x + p.dx); minY = Math.min(minY, p.y + p.dy);
     maxX = Math.max(maxX, p.x + p.w + p.dx); maxY = Math.max(maxY, p.y + p.h + p.dy);
   });
+  let ax0 = 1e9, ay0 = 1e9, ax1 = -1e9, ay1 = -1e9;
+  cfg.parts.forEach((p) => { ax0 = Math.min(ax0, p.x); ay0 = Math.min(ay0, p.y); ax1 = Math.max(ax1, p.x + p.w); ay1 = Math.max(ay1, p.y + p.h); });
   const pad = 30; minX -= pad; minY -= pad; maxX += pad; maxY += pad;
   const VW = maxX - minX, VH = maxY - minY;
   root.classList.add("xv");
   root.innerHTML = `
-    <div class="xv-stage" style="aspect-ratio:${VW}/${VH}">
+    <div class="xv-stage" style="aspect-ratio:${VW}/${VH};max-width:calc(80vh * ${(VW / VH).toFixed(4)})">
+      <div class="xv-world">
       <div class="xv-inner"></div>
       <svg class="xv-ropes" viewBox="${minX} ${minY} ${VW} ${VH}" preserveAspectRatio="none"></svg>
       <div class="xv-pins"></div>
+      </div>
       <div class="xv-card" hidden><button class="xv-x" aria-label="닫기">×</button><b></b><div class="xv-facts"></div><p></p></div>
     </div>
     <div class="xv-bar">
@@ -25,7 +29,7 @@ window.Explode = function (cfg) {
       <input class="xv-range" type="range" min="0" max="100" value="${Math.round((cfg.start ?? 0) * 100)}" aria-label="조립과 분해 정도">
       <span class="xv-l">분해</span>
     </div>`;
-  const inner = root.querySelector(".xv-inner"), svg = root.querySelector(".xv-ropes"), pinsBox = root.querySelector(".xv-pins");
+  const world = root.querySelector(".xv-world"), inner = root.querySelector(".xv-inner"), svg = root.querySelector(".xv-ropes"), pinsBox = root.querySelector(".xv-pins");
   const card = root.querySelector(".xv-card"), range = root.querySelector(".xv-range"), play = root.querySelector(".xv-play");
   const pct = (v, a) => (v / a * 100) + "%";
   const els = {};
@@ -60,6 +64,13 @@ window.Explode = function (cfg) {
         pin.style.top = pct(p.y + p.h * (p.py ?? 0.5) + p.dy * e - minY, VH);
       }
     });
+    { // 카메라: 조립 상태에서는 물건에 맞춰 확대
+      const bx0 = (ax0 - pad - minX), by0 = (ay0 - pad - minY), bw = (ax1 - ax0 + 2 * pad), bh = (ay1 - ay0 + 2 * pad);
+      const s0 = Math.min(VW / bw, VH / bh); const s = 1 + (s0 - 1) * (1 - e);
+      const cx = (bx0 + bw / 2) * (1 - e) + (VW / 2) * e, cy = (by0 + bh / 2) * (1 - e) + (VH / 2) * e;
+      world.style.transform = `translate(${(VW / 2 - cx * s) / VW * 100}%, ${(VH / 2 - cy * s) / VH * 100}%) scale(${s})`;
+      root.style.setProperty("--pinscale", 1 / s);
+    }
     root.style.setProperty("--pinop", Math.max(0, (e - 0.35) / 0.65));
     (cfg.ropes || []).forEach((r, i) => {
       const a = els[r[0][0]].p, b = els[r[1][0]].p;
