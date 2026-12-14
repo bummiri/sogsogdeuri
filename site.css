@@ -307,3 +307,5 @@ html.embed .pv { height: 100vh; border-radius: 0; margin: 0; }
 .xsec-h p{margin:0 0 14px;color:var(--ink-2)}
 .xsec-note{font-size:13px;color:var(--ink-3);margin:6px 0 0}
 .xsec-next{font-size:22px;margin:0 0 12px}
+
+.xv-cover{pointer-events:none}

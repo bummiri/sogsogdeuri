@@ -1,5 +1,5 @@
 // 움직이는 분해도: 부품 그림(투명 PNG)을 겹쳐 놓고, 슬라이더로 조립했다 떼었다 해요.
-// cfg = { el, w, h, parts:[{id,src,x,y,w,h,dx,dy,n,title,text,facts,px,py}], ropes:[[[id,fx,fy],[id,fx,fy]],...], start }
+// cfg = { el, w, h, cover:{src,x,y,w}, parts:[{id,src,x,y,w,h,dx,dy,n,title,text,facts,px,py}], ropes:[[[id,fx,fy],[id,fx,fy]],...], start }
 window.Explode = function (cfg) {
   const root = typeof cfg.el === "string" ? document.querySelector(cfg.el) : cfg.el;
   const W = cfg.w, H = cfg.h;
@@ -42,12 +42,19 @@ window.Explode = function (cfg) {
     if (p.title) {
       const b = document.createElement("button");
       b.className = "xv-pin"; b.type = "button"; b.textContent = p.n; b.setAttribute("aria-label", p.n + "번 " + p.title);
-      b.onclick = (e) => { e.stopPropagation(); show(p); inner.querySelectorAll(".xv-part").forEach((x) => x.classList.toggle("dim", x !== im)); };
+      b.onclick = (e) => { e.stopPropagation(); show(p); inner.querySelectorAll(".xv-part:not(.xv-cover)").forEach((x) => x.classList.toggle("dim", x !== im)); };
       b.onmouseenter = () => im.classList.add("hl");
       b.onmouseleave = () => im.classList.remove("hl");
       pinsBox.appendChild(b); els[p.id].pin = b;
     }
   });
+  let cover = null;
+  if (cfg.cover) { // 조립 상태에서는 원래 한 장 그림을 보여 주고, 떼기 시작하면 사라져요.
+    const c = cfg.cover; cover = document.createElement("img");
+    cover.src = c.src; cover.alt = ""; cover.draggable = false; cover.className = "xv-part xv-cover";
+    cover.style.left = pct(c.x - minX, VW); cover.style.top = pct(c.y - minY, VH); cover.style.width = pct(c.w, VW); cover.style.zIndex = 40;
+    inner.appendChild(cover);
+  }
   const ropeEls = (cfg.ropes || []).map(() => {
     const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
     l.setAttribute("stroke", "#a8875a"); l.setAttribute("stroke-width", "2.4"); l.setAttribute("stroke-linecap", "round");
@@ -71,6 +78,7 @@ window.Explode = function (cfg) {
       world.style.transform = `translate(${(VW / 2 - cx * s) / VW * 100}%, ${(VH / 2 - cy * s) / VH * 100}%) scale(${s})`;
       root.style.setProperty("--pinscale", 1 / s);
     }
+    if (cover) cover.style.opacity = Math.max(0, 1 - e / 0.12);
     root.style.setProperty("--pinop", Math.max(0, (e - 0.35) / 0.65));
     (cfg.ropes || []).forEach((r, i) => {
       const a = els[r[0][0]].p, b = els[r[1][0]].p;

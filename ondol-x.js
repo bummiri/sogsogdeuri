@@ -157,4 +157,4 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "px": 0.5,
   "py": 0.5
  }
-], ropes: [] });
+], ropes: [], cover: {"src":"x-ondol-all.png","x":81,"y":89,"w":1181,"h":608} });

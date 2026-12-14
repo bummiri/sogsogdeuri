@@ -160,4 +160,4 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "px": 0.3,
   "py": 0.45
  }
-], ropes: [] });
+], ropes: [], cover: {"src":"x-panjeon-all.png","x":128,"y":34,"w":1070,"h":696} });

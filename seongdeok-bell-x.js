@@ -121,4 +121,4 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "px": 0.62,
   "py": 0.3
  }
-], ropes: [] });
+], ropes: [], cover: {"src":"x-bell-all.png","x":374,"y":25,"w":515,"h":717} });

@@ -160,4 +160,4 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "px": 0.4,
   "py": 0.4
  }
-], ropes: [] });
+], ropes: [], cover: {"src":"x-geobukseon-all.png","x":75,"y":66,"w":1203,"h":646} });
