@@ -1,5 +1,5 @@
 // seokbinggo 분해도: 부품 그림과 번호 (좌표는 1344x756 그림 기준 픽셀)
-Explode({ el: "#xview", w: 1344, h: 756, parts: [
+window.XV = Explode({ el: "#xview", w: 1344, h: 756, parts: [
  {
   "id": "floor",
   "src": "x-seokbinggo2-floor.png",

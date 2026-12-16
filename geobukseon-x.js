@@ -1,5 +1,5 @@
 // geobukseon 분해도: 부품 그림과 번호 (좌표는 1344x756 그림 기준 픽셀)
-Explode({ el: "#xview", w: 1344, h: 756, parts: [
+window.XV = Explode({ el: "#xview", w: 1344, h: 756, parts: [
  {
   "id": "rudder",
   "src": "x-geobukseon-rudder.png",
@@ -162,3 +162,11 @@ Explode({ el: "#xview", w: 1344, h: 756, parts: [
   "py": 0.4
  }
 ], ropes: [], cover: {"src":"x-geobukseon-all.png","x":75,"y":66,"w":1203,"h":646} });
+
+// 움직여 보기
+XV.motion(function (s, M) {
+  // 노를 앞뒤로 저으면 배가 물 위에서 살짝 흔들려요.
+  var st = Math.sin(s * 2.4), bob = 2.5 * Math.sin(s * 1.2);
+  ["rudder", "bottom", "lower", "upper", "roof", "head", "masts"].forEach(function (id) { M.set(id, { y: bob }); });
+  M.set("oars", { x: 18 * st, y: bob + 5 * Math.max(0, -Math.cos(s * 2.4)) });
+}, "노 젓기", "격군들이 노를 저으면 배가 앞으로 나아가요. 거북선은 노 하나에 여러 사람이 붙어 저었다고 해요. 정확한 노의 수와 모양은 기록마다 달라서 그림은 해석이에요.");
