@@ -1,7 +1,7 @@
 // 속속들이 그림 보기 엔진: 큰 그림 위를 끌고 확대하며 번호를 눌러 읽는다.
 // 좌표는 그림 크기에 대한 비율(0~1)로 적는다.
 // 2배 크기(AI 업스케일) 그림이 있는 장면 그림 목록
-window.PV_HI = new Set(["cheom-city.jpg","cheom-city-night.jpg","cheom-city-today.jpg","cheom-tower.jpg","cheom-tomb.jpg","cheom-wall.jpg","geobukseon-battle.jpg","geobukseon-section.jpg","geobukseon-dock.jpg","geojunggi-site.jpg"]);
+window.PV_HI = new Set(["cheom-city.jpg","cheom-city-night.jpg","cheom-city-today.jpg","cheom-tower.jpg","cheom-tomb.jpg","cheom-wall.jpg","geobukseon-battle.jpg","geobukseon-section.jpg","geobukseon-dock.jpg","geojunggi-site.jpg","bell-cast.jpg","bell-section.jpg","cheom-thumb.jpg","geojunggi-machine.jpg","geojunggi-today.jpg","geojunggi-wall.jpg","jagyeongnu-hall.jpg","jagyeongnu-machine.jpg"]);
 (function () {
   "use strict";
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
